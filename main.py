@@ -1,5 +1,6 @@
 """Write Santa's excuse for delivering the wrong gift to /output/entry.txt."""
 
+import os
 from pathlib import Path
 
 LINE = (
@@ -15,7 +16,11 @@ def main() -> None:
         raise ValueError("entry line must be 1-200 non-blank characters")
     output = Path("/output/entry.txt")
     output.parent.mkdir(parents=True, exist_ok=True)
-    output.write_text(LINE + "\n", encoding="utf-8")
+    # Write to a sibling temp file and rename, so entry.txt is never
+    # observed half-written and reruns stay byte-for-byte deterministic.
+    tmp = output.with_name("entry.txt.tmp")
+    tmp.write_text(LINE + "\n", encoding="utf-8")
+    os.replace(tmp, output)
 
 
 if __name__ == "__main__":
